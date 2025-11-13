@@ -1,0 +1,25 @@
+
+
+
+pm2 start main.js --watch
+이러면 
+뒤에서 일어나고 있는일을 보려면
+pm2 log 로 보고 ctrl + c 로 나가고
+
+해야 하는데
+
+pm2 kill 로 모두 꺼버리고
+
+
+
+pm2 start main.js --watch -- no-daemon
+
+daemon : 백그라운드로 실행되는 프로그램
+
+근데 data 추가되니, app을 재시작해버림.
+
+
+pm2 start main.js --watch --ignore-watch="data/*" -- no-daemon
+    // 이러면 data 디렉토리의 변경사항에 대해 무시함
+
+

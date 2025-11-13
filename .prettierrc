@@ -1,0 +1,12 @@
+{
+    "printWidth": 300,
+    "singleQuote": true,
+    "semi": true,
+    "trailingComma": "all",
+    "useTabs": false,
+    "tabWidth": 4,
+    "bracketSpacing": true,
+    "bracketSameLine": true,
+    "endOfLine": "lf",
+    "vueIndentScriptAndStyle": true
+}
