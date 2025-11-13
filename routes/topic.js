@@ -2,12 +2,13 @@ var express = require('express');
 var router = express.Router();
 var path = require('path');
 const template = require('../lib/template');
+const auth = require('../lib/auth');
 
 var mysql = require('mysql');
 
 var db = mysql.createConnection({
     host: 'localhost',
-    user: 'ybh', // 집 : root, 회사 : ybh
+    user: 'root', // 집 : root, 회사 : ybh
     password: '1234',
     database: 'node_test',
     charset: 'utf8mb4',
@@ -18,11 +19,16 @@ router.get('/create', (req, res) => {
     var title = '- 생성 화면 -';
     var data = template.create();
     var list = template.list(req.list);
-    var html = template.html(title, list, data, '');
+    var html = template.html(title, list, data, '', auth.loginStatusUI(req, res));
     res.send(html);
 });
 
 router.post('/create-process', (req, res) => {
+    if (!auth.authIsOwner(req, res)) {
+        res.redirect('/');
+        return false;
+    }
+
     var post = req.body;
     console.log(post);
 
@@ -86,6 +92,11 @@ router.post('/create-process', (req, res) => {
 });
 
 router.get('/update/:id', (req, res) => {
+    if (!auth.authIsOwner(req, res)) {
+        res.redirect('/');
+        return false;
+    }
+
     db.query(`SELECT * FROM topics WHERE id=?`, [req.params.id], (err2, topic) => {
         console.log('req.params.id => ', req.params.id);
         console.log('topic => ', topic);
@@ -104,12 +115,16 @@ router.get('/update/:id', (req, res) => {
             <a href="/topic/create">create</a>
             <a href="/topic/update/${req.params.id}">update</a>
             `;
-        var html = template.html(title, list, data, control);
+        var html = template.html(title, list, data, control, auth.loginStatusUI(req, res));
         res.send(html);
     });
 });
 
 router.post(`/update-process`, (req, res) => {
+    if (!auth.authIsOwner(req, res)) {
+        res.redirect('/');
+        return false;
+    }
     var post = req.body;
     var query = db.query(
         `
@@ -127,6 +142,10 @@ router.post(`/update-process`, (req, res) => {
 });
 
 router.post(`/delete-process`, (req, res) => {
+    if (!auth.authIsOwner(req, res)) {
+        res.redirect('/');
+        return false;
+    }
     var post = req.body;
     db.query(`DELETE FROM topics WHERE id = ?`, [post.id], (err, result) => {
         res.redirect(`/`);
@@ -157,7 +176,7 @@ router.get('/:id', (req, res) => {
                         <input type="submit" value="delete">
                     </form>
                 `;
-        var html = template.html(title, list, data, control);
+        var html = template.html(title, list, data, control, auth.loginStatusUI(req, res));
         res.send(html);
     });
 });
